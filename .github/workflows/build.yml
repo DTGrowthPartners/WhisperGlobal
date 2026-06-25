@@ -1,0 +1,50 @@
+name: Build installers
+
+# Compila los instaladores de Windows (.exe) y macOS (.dmg) y los publica
+# como assets de un Release de GitHub.
+#
+# Como lanzar una version:
+#   1) Sube la version en package.json (ej. "version": "1.0.1")
+#   2) Crea y empuja un tag que coincida:
+#        git tag v1.0.1
+#        git push origin v1.0.1
+#   El workflow compila en cada SO y adjunta los instaladores al Release vX.Y.Z.
+#
+# Tambien se puede lanzar a mano desde la pestaña Actions (workflow_dispatch).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build & publish
+        run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Sin certificado de firma en CI: no intentar firmar (evita errores).
+          CSC_IDENTITY_AUTO_DISCOVERY: false
