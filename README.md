@@ -58,6 +58,8 @@ En desarrollo (`npm start`) también sirve un `.env` con `openai_apikey=...` com
 
 ## macOS
 
+📄 **Guía completa paso a paso: [MACOS.md](MACOS.md)** (clonar, ejecutar, permisos y compilar el `.dmg` desde una Mac).
+
 El mismo proyecto corre en Mac con `npm start`. Diferencias que ya están contempladas en el código:
 - **Inyección de texto:** usa AppleScript (`Cmd+V`) en vez de SendKeys.
 - **Cristal:** usa `vibrancy` nativo (desenfoque real) en vez del estilo CSS de Windows.
