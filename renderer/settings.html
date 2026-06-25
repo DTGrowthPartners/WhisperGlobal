@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>Ajustes — Whisper Global</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #1b1d25;
+      color: #eef0f5;
+      padding: 22px 24px;
+      user-select: none;
+    }
+    h1 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+    .hint { font-size: 11.5px; color: #9aa0ad; margin-bottom: 18px; }
+    label { display: block; font-size: 12px; color: #c3c8d2; margin: 14px 0 6px; }
+    input, select {
+      width: 100%;
+      background: #262933;
+      border: 1px solid #363a47;
+      color: #eef0f5;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #6db8ff; }
+    .key-row { display: flex; gap: 8px; }
+    .key-row input { flex: 1; font-family: ui-monospace, "Cascadia Code", monospace; }
+    .mini {
+      flex: 0 0 auto; width: 40px;
+      background: #262933; border: 1px solid #363a47; color: #c3c8d2;
+      border-radius: 9px; cursor: pointer; font-size: 13px;
+    }
+    .mini:hover { border-color: #6db8ff; color: #fff; }
+    .row2 { display: flex; gap: 12px; }
+    .row2 > div { flex: 1; }
+    .status { font-size: 12px; margin-top: 14px; min-height: 16px; }
+    .status.ok { color: #67e0a3; }
+    .status.err { color: #ff8a98; }
+    .status.busy { color: #9aa0ad; }
+    .actions { display: flex; gap: 10px; margin-top: 20px; }
+    button.primary, button.ghost, button.test {
+      border-radius: 9px; padding: 9px 14px; font-size: 13px; cursor: pointer; border: 1px solid transparent;
+    }
+    button.test { background: #262933; border-color: #363a47; color: #c3c8d2; }
+    button.test:hover { border-color: #6db8ff; color: #fff; }
+    button.primary { background: #3b82f6; color: #fff; margin-left: auto; }
+    button.primary:hover { background: #2f6fe0; }
+    button.ghost { background: transparent; color: #9aa0ad; }
+    button.ghost:hover { color: #fff; }
+    a { color: #6db8ff; }
+  </style>
+</head>
+<body>
+  <h1>Ajustes</h1>
+  <div class="hint">Tu API key se guarda solo en este equipo. Consíguela en
+    <a href="#" id="link">platform.openai.com/api-keys</a>.</div>
+
+  <label for="key">API key de OpenAI</label>
+  <div class="key-row">
+    <input type="password" id="key" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+    <button class="mini" id="toggleKey" title="Mostrar/ocultar">👁</button>
+  </div>
+
+  <div class="row2">
+    <div>
+      <label for="model">Modelo</label>
+      <select id="model">
+        <option value="gpt-4o-transcribe">gpt-4o-transcribe (recomendado)</option>
+        <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe (más barato)</option>
+        <option value="whisper-1">whisper-1 (clásico)</option>
+      </select>
+    </div>
+    <div>
+      <label for="lang">Idioma</label>
+      <input type="text" id="lang" placeholder="es (vacío = auto)" spellcheck="false" />
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="actions">
+    <button class="test" id="test">Probar key</button>
+    <button class="ghost" id="cancel">Cancelar</button>
+    <button class="primary" id="save">Guardar</button>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
