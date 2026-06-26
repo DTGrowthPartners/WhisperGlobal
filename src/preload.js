@@ -6,6 +6,9 @@ contextBridge.exposeInMainWorld('api', {
   // Envia el audio (Uint8Array) al proceso principal; devuelve {ok, text} o {ok:false, error}.
   transcribeAndInject: (bytes) => ipcRenderer.invoke('transcribe-and-inject', bytes),
 
+  // macOS: pide/consulta el permiso nativo de microfono antes de getUserMedia.
+  ensureMicrophoneAccess: () => ipcRenderer.invoke('microphone:ensure-access'),
+
   // Atajo global -> alterna grabacion en el renderer.
   onToggleRecord: (cb) => ipcRenderer.on('toggle-record', () => cb()),
 

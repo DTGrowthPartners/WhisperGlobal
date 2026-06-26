@@ -1,9 +1,9 @@
 'use strict';
 
 // Detecta la ventana en primer plano (a donde se escribira el texto) y emite
-// { name, title, icon } cada vez que cambia. Usa un PowerShell PERSISTENTE que
-// sondea cada 500 ms y solo imprime cuando hay cambio; el icono (logo real del
-// .exe) solo se re-extrae cuando cambia el proceso. Solo Windows por ahora.
+// { name, title, icon } cada vez que cambia. En Windows usa un PowerShell
+// persistente; en macOS usa JXA/System Events, que comparte el permiso de
+// Accesibilidad necesario para inyectar texto en otras apps.
 
 const { spawn } = require('child_process');
 
@@ -64,20 +64,42 @@ while ($true) {
 }
 `;
 
-/**
- * @param {() => (import('electron').BrowserWindow | null)} getWin
- * @returns {import('child_process').ChildProcess | null}
- */
-function startForegroundWatcher(getWin) {
-  if (process.platform !== 'win32') return null; // TODO: macOS/Linux
+const JXA_WATCHER = `
+const systemEvents = Application('System Events');
+let lastKey = '';
 
-  const b64 = Buffer.from(PS_WATCHER, 'utf16le').toString('base64');
-  const child = spawn(
-    'powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-EncodedCommand', b64],
-    { windowsHide: true }
-  );
+function sleep(seconds) {
+  delay(seconds);
+}
 
+function firstFrontmostProcess() {
+  const matches = systemEvents.applicationProcesses.whose({ frontmost: true })();
+  return matches.length ? matches[0] : null;
+}
+
+while (true) {
+  try {
+    const proc = firstFrontmostProcess();
+    if (proc) {
+      const name = String(proc.name());
+      let title = '';
+      try {
+        const windows = proc.windows();
+        if (windows.length) title = String(windows[0].name());
+      } catch (_) {}
+
+      const key = name + '|' + title;
+      if (key !== lastKey) {
+        lastKey = key;
+        console.log(JSON.stringify({ name, title, icon: '' }));
+      }
+    }
+  } catch (_) {}
+  sleep(0.5);
+}
+`;
+
+function forwardJsonLines(child, getWin) {
   let buf = '';
   child.stdout.on('data', (d) => {
     buf += d.toString('utf8');
@@ -94,6 +116,29 @@ function startForegroundWatcher(getWin) {
     }
   });
   child.on('error', () => {});
+}
+
+/**
+ * @param {() => (import('electron').BrowserWindow | null)} getWin
+ * @returns {import('child_process').ChildProcess | null}
+ */
+function startForegroundWatcher(getWin) {
+  if (process.platform === 'darwin') {
+    const child = spawn('osascript', ['-l', 'JavaScript', '-e', JXA_WATCHER]);
+    forwardJsonLines(child, getWin);
+    return child;
+  }
+
+  if (process.platform !== 'win32') return null; // TODO: Linux
+
+  const b64 = Buffer.from(PS_WATCHER, 'utf16le').toString('base64');
+  const child = spawn(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-EncodedCommand', b64],
+    { windowsHide: true }
+  );
+
+  forwardJsonLines(child, getWin);
   return child;
 }
 

@@ -1,6 +1,6 @@
 # Whisper Global 🎙️
 
-Micrófono flotante con estilo **liquid glass** para Windows 11. Funciona como el teclado en
+Micrófono flotante con estilo **liquid glass** para Windows 11 y macOS. Funciona como el teclado en
 pantalla, pero en vez de teclas tiene un micrófono: haces clic en cualquier campo de texto
 (de cualquier app), hablas, y el texto transcrito por **Whisper de OpenAI** aparece ahí mismo.
 
@@ -29,19 +29,19 @@ whisper_language=es         # opcional: fuerza el idioma (vacío = autodetecció
 ## Cómo funciona por dentro
 
 - **Electron** con ventana sin marco, transparente, siempre encima y `focusable:false`.
-- **`backgroundMaterial: 'acrylic'`** → desenfoque real del escritorio (Windows 11) + capas
-  CSS de brillo y un filtro SVG de distorsión para el efecto líquido.
+- **Cristal nativo:** `backgroundMaterial: 'acrylic'` en Windows 11 y `vibrancy` en macOS,
+  con capas CSS de brillo y un filtro SVG de distorsión para el efecto líquido.
 - Graba audio con `MediaRecorder` (webm/opus) → lo envía al proceso principal.
-- El proceso principal llama a la **API de transcripción de OpenAI** y luego inyecta el texto:
-  guarda tu portapapeles → escribe el texto → simula `Ctrl+V` con `SendKeys` → restaura el
-  portapapeles. Sin librerías nativas.
+- El proceso principal llama a la **API de transcripción de OpenAI** y luego inyecta el texto
+  con eventos de teclado del sistema: `SendInput` en Windows y AppleScript/System Events en macOS.
 
 ## Generar instaladores
 
 ```bash
 npm install
 npm run dist:win    # Windows  -> dist/Whisper Global Setup x.x.x.exe
-npm run dist:mac    # macOS    -> dist/Whisper Global-x.x.x.dmg  (solo se puede compilar EN macOS)
+npm run dist:mac    # macOS    -> dist/Whisper Global-x.x.x-[arch].dmg  (solo en macOS)
+npm run dist:mac:universal  # macOS Intel + Apple Silicon -> dist/Whisper Global-x.x.x-universal.dmg
 ```
 
 > Cada sistema solo compila su propio instalador: el `.exe` se genera en Windows y el `.dmg` en macOS.
@@ -61,7 +61,8 @@ En desarrollo (`npm start`) también sirve un `.env` con `openai_apikey=...` com
 📄 **Guía completa paso a paso: [MACOS.md](MACOS.md)** (clonar, ejecutar, permisos y compilar el `.dmg` desde una Mac).
 
 El mismo proyecto corre en Mac con `npm start`. Diferencias que ya están contempladas en el código:
-- **Inyección de texto:** usa AppleScript (`Cmd+V`) en vez de SendKeys.
+- **Inyección de texto:** usa AppleScript/System Events en vez de SendInput.
+- **App activa:** usa System Events para detectar la app donde se escribirá.
 - **Cristal:** usa `vibrancy` nativo (desenfoque real) en vez del estilo CSS de Windows.
 - **Sin robar foco:** la app se registra como *accessory* (`app.dock.hide()` + `LSUIElement`).
 
@@ -71,7 +72,7 @@ Permisos que macOS pedirá la primera vez (hay que concederlos en **Ajustes → 
 
 ## Requisitos
 
-- Windows 11 (el acrylic es de Win11; en Win10 funciona pero el cristal se ve más plano).
+- Windows 11 o macOS 11+.
 - Node.js 18+ (probado con 24).
 - Micrófono y conexión a internet.
 

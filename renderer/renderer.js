@@ -14,6 +14,7 @@ const targetIcon = document.getElementById('targetIcon');
 let mediaRecorder = null;
 let chunks = [];
 let stream = null;
+let streamPromise = null;
 let recording = false;
 let busy = false;
 let cancelled = false;
@@ -63,10 +64,31 @@ window.api.onForeground((info) => {
 
 async function ensureStream() {
   if (stream) return stream;
-  stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true }
-  });
-  return stream;
+  if (streamPromise) return streamPromise;
+
+  streamPromise = (async () => {
+    const access = await window.api.ensureMicrophoneAccess();
+    if (!access.ok) {
+      const err = new Error(
+        access.status === 'denied'
+          ? 'Activa el micrófono en Privacidad y seguridad.'
+          : 'macOS no permite usar el micrófono.'
+      );
+      err.name = 'MicrophonePermissionError';
+      throw err;
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+    return stream;
+  })();
+
+  try {
+    return await streamPromise;
+  } finally {
+    streamPromise = null;
+  }
 }
 
 async function startRecording() {
