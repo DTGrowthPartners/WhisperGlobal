@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 
-const { app, BrowserWindow, ipcMain, globalShortcut, screen, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, globalShortcut, screen, session, shell, systemPreferences } = require('electron');
 const { transcribe, testApiKey } = require('./transcribe');
 const { injectText } = require('./inject');
 const { startForegroundWatcher } = require('./foreground');
@@ -140,6 +140,28 @@ function grantMediaPermissions() {
   });
 }
 
+async function ensureMicrophoneAccess() {
+  if (process.platform !== 'darwin') {
+    return { ok: true, status: 'granted' };
+  }
+
+  let status = systemPreferences.getMediaAccessStatus('microphone');
+  if (status === 'granted') {
+    return { ok: true, status };
+  }
+  if (status === 'denied' || status === 'restricted') {
+    return { ok: false, status };
+  }
+
+  try {
+    const granted = await systemPreferences.askForMediaAccess('microphone');
+    status = systemPreferences.getMediaAccessStatus('microphone');
+    return { ok: granted && status === 'granted', status };
+  } catch (err) {
+    return { ok: false, status, error: String(err && err.message ? err.message : err) };
+  }
+}
+
 app.whenReady().then(() => {
   loadEnv();
 
@@ -180,6 +202,8 @@ ipcMain.handle('transcribe-and-inject', async (_e, audioBytes) => {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 });
+
+ipcMain.handle('microphone:ensure-access', ensureMicrophoneAccess);
 
 // Arrastre manual de la ventana (no-activable: no podemos usar -webkit-app-region).
 ipcMain.handle('drag-start', () => (win ? win.getPosition() : [0, 0]));

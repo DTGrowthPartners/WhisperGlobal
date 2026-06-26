@@ -118,6 +118,7 @@ o *"está dañada"*. Soluciones:
 |---|---|
 | No escribe el texto en ninguna app | Falta el permiso de **Accesibilidad**. Concédelo y reinicia la app. |
 | No graba | Falta el permiso de **Micrófono**. |
+| El permiso de micrófono aparece una y otra vez | Cierra la app, reinicia el permiso con `tccutil reset Microphone com.dtgrowth.whisperglobal` y vuelve a abrirla. |
 | "La app está dañada / no se puede abrir" | Sin firma: `xattr -cr "/Applications/Whisper Global.app"` o clic derecho → Abrir. |
 | 401 / Incorrect API key | La key es inválida o no está guardada. Ábrela en Ajustes (⚙) y prueba con "Probar key". |
 | `npm start` no abre nada | Asegúrate de Node 18+ (`node -v`) y de haber hecho `npm install`. |
