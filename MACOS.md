@@ -2,7 +2,8 @@
 
 Guía para poner en marcha el proyecto **en una Mac**: ejecutarlo en desarrollo y
 generar el instalador `.dmg`. El código ya está preparado para macOS (inyección
-de texto con AppleScript, cristal con `vibrancy`, app accesoria que no roba el foco).
+de texto con AppleScript, detección de la app activa con System Events, cristal
+con `vibrancy`, app accesoria que no roba el foco).
 
 ---
 
@@ -69,7 +70,8 @@ macOS pedirá dos permisos. Sin ellos la app no funciona del todo:
 npm run dist:mac
 ```
 
-El instalador queda en `dist/Whisper Global-1.0.0.dmg`.
+El instalador queda en `dist/Whisper Global-1.0.0-arm64.dmg` o
+`dist/Whisper Global-1.0.0-x64.dmg`, según la arquitectura de la Mac donde lo compiles.
 
 > El `.dmg` se genera **sin firma de código** (no hay certificado de Apple Developer).
 > Eso es normal para uso interno; ver cómo abrirlo abajo.
@@ -80,8 +82,10 @@ Por defecto compila para la arquitectura de tu Mac. Para una app universal
 (Intel + Apple Silicon) en una sola descarga:
 
 ```bash
-npx electron-builder --mac --universal
+npm run dist:mac:universal
 ```
+
+El instalador universal queda en `dist/Whisper Global-1.0.0-universal.dmg`.
 
 ---
 
@@ -103,7 +107,7 @@ o *"está dañada"*. Soluciones:
 
 - **Grabar/parar:** botón de micrófono **o** atajo global `Cmd + Shift + Space`.
 - **Recoger/expandir:** botones de acordeón.
-- **A dónde se escribe:** el widget muestra el **logo y nombre** de la app en primer plano.
+- **A dónde se escribe:** el widget muestra el **nombre** de la app en primer plano.
 - Pon el cursor donde quieras escribir, habla, y el texto se teclea ahí.
 
 ---
